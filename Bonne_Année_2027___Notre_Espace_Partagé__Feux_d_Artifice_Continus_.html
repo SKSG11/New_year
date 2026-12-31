@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bonne Année 2027 — Notre Espace Partagé</title>
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM & THÈME NUIT DE FÊTE / OR CHAMPAGNE
+       ============================================================ */
+    :root {
+      --bg-deep: #070B14;
+      --bg-mid: #0C1324;
+      --card-bg: rgba(16, 24, 40, 0.82);
+      --card-bg-solid: #101828;
+      --card-bg-soft: rgba(16, 24, 40, 0.62);
+      --gold-light: #F7E8C1;
+      --gold: #E8CC88;
+      --gold-deep: #D4AF37;
+      --gold-border: rgba(232, 204, 136, 0.24);
+      --gold-border-strong: rgba(232, 204, 136, 0.52);
+      --cream: #FDFBF7;
+      --muted: rgba(253, 251, 247, 0.68);
+      --subtle: rgba(253, 251, 247, 0.48);
+      --sky: #93C5FD;
+      --sky-soft: rgba(147, 197, 253, 0.16);
+      --danger: #FDA4AF;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --danger-border: rgba(253, 164, 175, 0.42);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 10%, #15223D 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Canvas plein écran : étoiles + 5 styles de feux d'artifice continus */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Conteneur principal */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 68px 16px 56px;
+    }
+
+    /* Bouton audio discret fixe en haut à droite */
+    .audio-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border-strong);
+      background: rgba(16, 24, 40, 0.88);
+      color: var(--gold-light);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .audio-btn:active { transform: scale(0.95); }
+
+    .wave-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+    }
+    .wave-bar {
+      width: 2.5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--gold);
+      opacity: 0.55;
+      transition: height 0.2s ease;
+    }
+    .audio-btn.playing .wave-bar {
+      opacity: 1;
+      animation: wavePulse 1s ease-in-out infinite;
+    }
+    .audio-btn.playing .wave-bar:nth-child(2) { animation-delay: 0.18s; }
+    .audio-btn.playing .wave-bar:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes wavePulse {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+
+    /* En-tête compact */
+    .hero-card {
+      background: var(--card-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 26px 20px 22px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(232, 204, 136, 0.1);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 6vw, 3.1rem);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--cream);
+      letter-spacing: 0.01em;
+    }
+    .hero-title span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hero-sub {
+      margin: 8px auto 18px;
+      max-width: 520px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Compte à rebours */
+    .countdown-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 440px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(232, 204, 136, 0.18);
+      margin-bottom: 18px;
+    }
+    .countdown-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .cd-cell {
+      background: rgba(16, 24, 40, 0.85);
+      border: 1px solid rgba(232, 204, 136, 0.14);
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+    .cd-val {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 4vw, 1.65rem);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.05;
+    }
+    .cd-unit {
+      font-size: 10px;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    /* Barre d'identité + contrôles feux d'artifice */
+    .hero-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .identity-switch,
+    .intensity-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid var(--gold-border);
+    }
+    .identity-prefix {
+      font-size: 11px;
+      color: var(--subtle);
+      padding: 0 7px 0 9px;
+      font-weight: 600;
+    }
+    .id-btn,
+    .intensity-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .id-btn.active,
+    .intensity-btn.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+      color: #140F06;
+    }
+
+    .btn-firework {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--gold-border-strong);
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: rgba(232, 204, 136, 0.14);
+      color: var(--gold-light);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .btn-firework:hover { background: rgba(232, 204, 136, 0.24); }
+    .btn-firework:active { transform: scale(0.96); }
+
+    /* Navigation à 2 onglets */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gold-border);
+      background: var(--card-bg-soft);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+      color: #140F06;
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(212, 175, 55, 0.25);
+    }
+
+    /* Panneaux d'onglets */
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeUp 0.28s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cartes de formulaire */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+    .card-author-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .card-author-hint strong {
+      color: var(--gold);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(232, 204, 136, 0.25);
+      background: rgba(7, 11, 20, 0.78);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(232, 204, 136, 0.14);
+    }
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+    .input-file {
+      padding: 9px 10px;
+      font-size: 12.5px;
+    }
+    .input-file::file-selector-button {
+      margin-right: 10px;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      background: var(--gold);
+      color: #140F06;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 24px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+      color: #140F06;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.25);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Filtres par auteur */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-right: 4px;
+    }
+    .filter-btn {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background: var(--card-bg-soft);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-btn.active {
+      background: var(--gold);
+      color: #140F06;
+      border-color: transparent;
+    }
+
+    /* États vides */
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px dashed rgba(232, 204, 136, 0.3);
+      background: rgba(16, 24, 40, 0.52);
+    }
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border);
+      background: rgba(232, 204, 136, 0.1);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .empty-title {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-style: italic;
+      color: var(--gold-light);
+    }
+    .empty-text {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Liste des vœux */
+    .wishes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .wish-card {
+      background: var(--card-bg);
+      border: 1px solid var(--gold-border);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+    }
+    .wish-card.author-somitsu {
+      border-left-color: var(--sky);
+    }
+    .item-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-author {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(232, 204, 136, 0.18);
+      color: var(--gold-light);
+    }
+    .badge-author.somitsu {
+      background: var(--sky-soft);
+      color: var(--sky);
+    }
+    .badge-cat {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .badge-date {
+      font-size: 11px;
+      color: var(--subtle);
+    }
+    .wish-text {
+      margin: 0 0 14px;
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      line-height: 1.4;
+      color: var(--cream);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Barre d'actions bas de carte (réactions + suppression) */
+    .item-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(232, 204, 136, 0.12);
+    }
+    .reactions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .react-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 251, 247, 0.16);
+      background: rgba(7, 11, 20, 0.65);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .react-btn:active { transform: scale(0.92); }
+    .react-btn.active {
+      border-color: var(--gold);
+      background: rgba(232, 204, 136, 0.22);
+      color: var(--gold-light);
+    }
+    .react-count {
+      font-size: 11px;
+      color: var(--gold-light);
+    }
+
+    /* Contrôles de suppression intégrés */
+    .delete-zone {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-del-init {
+      border: 1px solid rgba(253, 251, 247, 0.16);
+      background: transparent;
+      color: var(--subtle);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-del-init:hover {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .btn-del-confirm {
+      border: 1px solid var(--danger-border);
+      background: var(--danger);
+      color: #1A080C;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-del-cancel {
+      border: 1px solid rgba(253, 251, 247, 0.2);
+      background: rgba(253, 251, 247, 0.08);
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Grille Galerie Souvenirs */
+    .photos-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 560px) {
+      .photos-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 820px) {
+      .photos-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .photo-card {
+      background: var(--card-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .photo-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold-border-strong);
+    }
+    .photo-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #070B14;
+      cursor: pointer;
+    }
+    .photo-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-overlay-author {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(232, 204, 136, 0.92);
+      color: #140F06;
+    }
+    .photo-overlay-author.somitsu {
+      background: rgba(147, 197, 253, 0.92);
+    }
+    .photo-overlay-cat {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.78);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-light);
+    }
+    .photo-caption {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--cream);
+      cursor: pointer;
+    }
+
+    /* Visionneuse plein écran */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(4, 7, 14, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .lightbox.open { display: flex; }
+
+    .lb-panel {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card-bg-solid);
+      border: 1px solid var(--gold-border-strong);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 18px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+    }
+    .lb-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #070B14;
+      border-radius: 14px;
+      overflow: hidden;
+      max-height: 60vh;
+    }
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+      display: block;
+    }
+    .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-border-strong);
+      background: rgba(7, 11, 20, 0.78);
+      color: var(--gold-light);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-prev { left: 10px; }
+    .lb-next { right: 10px; }
+    .lb-info {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lb-caption {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      color: var(--cream);
+    }
+    .lb-meta {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--gold);
+    }
+    .btn-close-lb {
+      border: 1px solid var(--gold-border);
+      background: rgba(253, 251, 247, 0.08);
+      color: var(--gold-light);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast discret */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      z-index: 80;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(16, 24, 40, 0.96);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Ciel étoilé + 5 styles de feux d'artifice continus -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Contrôle audio discret fixe en haut à droite -->
+  <button id="audio-btn" class="audio-btn" type="button" aria-label="Activer ou couper le son">
+    <span class="wave-bars" aria-hidden="true">
+      <span class="wave-bar"></span>
+      <span class="wave-bar"></span>
+      <span class="wave-bar"></span>
+    </span>
+    <span id="audio-label">Son OFF</span>
+  </button>
+
+  <main class="app-container">
+    <!-- ==================== EN-TÊTE COMPACT ==================== -->
+    <header class="hero-card">
+      <div class="eyebrow">✦ Notre Espace Partagé</div>
+      <h1 class="hero-title">Bonne Année <span>2027</span></h1>
+      <p class="hero-sub">Un lieu calme et lumineux pour échanger nos vœux et garder nos photos souvenirs entre Kinishi et Somitsu.</p>
+
+      <!-- Compte à rebours / compteur dynamique -->
+      <div class="countdown-wrap" aria-live="polite">
+        <div id="cd-label" class="countdown-label">Vers le 1er janvier 2027</div>
+        <div class="countdown-grid">
+          <div class="cd-cell"><div id="cd-days" class="cd-val">0</div><div class="cd-unit">Jours</div></div>
+          <div class="cd-cell"><div id="cd-hours" class="cd-val">00</div><div class="cd-unit">Heures</div></div>
+          <div class="cd-cell"><div id="cd-mins" class="cd-val">00</div><div class="cd-unit">Min</div></div>
+          <div class="cd-cell"><div id="cd-secs" class="cd-val">00</div><div class="cd-unit">Sec</div></div>
+        </div>
+      </div>
+
+      <!-- Sélecteur d'identité + intensité feux d'artifice + salve immédiate -->
+      <div class="hero-controls">
+        <div class="identity-switch" role="group" aria-label="Choisir mon identité">
+          <span class="identity-prefix">Je suis</span>
+          <button id="id-kinishi" class="id-btn active" type="button" data-user="Kinishi">Kinishi</button>
+          <button id="id-somitsu" class="id-btn" type="button" data-user="Somitsu">Somitsu</button>
+        </div>
+
+        <div class="intensity-switch" role="group" aria-label="Intensité des feux d'artifice">
+          <span class="identity-prefix">Feux</span>
+          <button class="intensity-btn" type="button" data-intensity="doux">Doux</button>
+          <button class="intensity-btn active" type="button" data-intensity="fiesta">Fiesta</button>
+          <button class="intensity-btn" type="button" data-intensity="max">Max</button>
+        </div>
+
+        <button id="firework-btn" class="btn-firework" type="button">
+          <span>✨</span> Salve immédiate
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== NAVIGATION À 2 ONGLETS ==================== -->
+    <nav class="tabs-bar" role="tablist" aria-label="Sections">
+      <button id="tab-btn-wishes" class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="wishes">
+        ✦ Vœux Partagés
+      </button>
+      <button id="tab-btn-photos" class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="photos">
+        ❖ Galerie Souvenirs
+      </button>
+    </nav>
+
+    <!-- ==================== ONGLET 1 : VŒUX PARTAGÉS ==================== -->
+    <section id="panel-wishes" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-wishes">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Écrire un vœu</h2>
+          <span class="card-author-hint">Publié en tant que <strong id="wish-author-name">Kinishi</strong></span>
+        </div>
+        <form id="wish-form" class="form-grid">
+          <div>
+            <label class="field-label" for="wish-cat">Catégorie</label>
+            <select id="wish-cat" class="select">
+              <option value="Amour">Amour</option>
+              <option value="Santé">Santé</option>
+              <option value="Projets">Projets</option>
+              <option value="Rires">Rires</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="wish-text">Ton vœu</label>
+            <textarea id="wish-text" class="textarea" maxlength="500" placeholder="Écris ici un vœu sincère pour 2027…" required></textarea>
+          </div>
+          <div class="form-actions">
+            <button id="wish-submit" class="btn-primary" type="submit">Publier</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="filters-bar" role="group" aria-label="Filtrer les vœux par auteur">
+        <span class="filter-label">Auteur :</span>
+        <button class="filter-btn wish-filter active" type="button" data-filter="Tous">Tous</button>
+        <button class="filter-btn wish-filter" type="button" data-filter="Kinishi">Kinishi</button>
+        <button class="filter-btn wish-filter" type="button" data-filter="Somitsu">Somitsu</button>
+      </div>
+
+      <div id="wishes-list" class="wishes-list"></div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : GALERIE SOUVENIRS ==================== -->
+    <section id="panel-photos" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-photos">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Ajouter une photo</h2>
+          <span class="card-author-hint">Ajouté par <strong id="photo-author-name">Kinishi</strong></span>
+        </div>
+        <form id="photo-form" class="form-grid">
+          <div>
+            <label class="field-label" for="photo-file">Choisir une image</label>
+            <input id="photo-file" class="input input-file" type="file" accept="image/*" required />
+          </div>
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="photo-caption">Légende (optionnelle)</label>
+              <input id="photo-caption" class="input" type="text" maxlength="90" placeholder="Ex : Un moment inoubliable" />
+            </div>
+            <div>
+              <label class="field-label" for="photo-cat">Catégorie</label>
+              <select id="photo-cat" class="select">
+                <option value="Soirée">Soirée</option>
+                <option value="Voyage">Voyage</option>
+                <option value="Complicité">Complicité</option>
+                <option value="Projet">Projet</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button id="photo-submit" class="btn-primary" type="submit">Publier la photo</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="filters-bar" role="group" aria-label="Filtrer les photos par auteur">
+        <span class="filter-label">Auteur :</span>
+        <button class="filter-btn photo-filter active" type="button" data-filter="Tous">Tous</button>
+        <button class="filter-btn photo-filter" type="button" data-filter="Kinishi">Kinishi</button>
+        <button class="filter-btn photo-filter" type="button" data-filter="Somitsu">Somitsu</button>
+      </div>
+
+      <div id="photos-grid" class="photos-grid"></div>
+    </section>
+
+    <footer class="footer">
+      Bonne Année 2027 — Notre Espace Partagé • Kinishi &amp; Somitsu
+    </footer>
+  </main>
+
+  <!-- ==================== VISIONNEUSE PLEIN ÉCRAN ==================== -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Visionneuse photo">
+    <div id="lb-panel" class="lb-panel">
+      <div class="lb-stage">
+        <img id="lb-img" src="" alt="Photo souvenir" />
+        <button id="lb-prev" class="lb-nav lb-prev" type="button" aria-label="Photo précédente">‹</button>
+        <button id="lb-next" class="lb-nav lb-next" type="button" aria-label="Photo suivante">›</button>
+      </div>
+      <div class="lb-info">
+        <div>
+          <p id="lb-caption" class="lb-caption"></p>
+          <p id="lb-meta" class="lb-meta"></p>
+        </div>
+        <button id="lb-close" class="btn-close-lb" type="button">Fermer</button>
+      </div>
+      <div id="lb-reactions" class="reactions-bar" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Toast discret -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         1. CONSTANTES & ÉTAT GLOBAL
+         ============================================================ */
+      const KEY_WISHES = 'ba2027_wishes';
+      const KEY_PHOTOS = 'ba2027_photos';
+      const KEY_USER = 'ba2027_user';
+      const TARGET_DATE = new Date(2027, 0, 1, 0, 0, 0);
+      const EMOJIS = ['❤️', '✨', '🥰', '🥂', '🔥'];
+      const MAX_REACTIONS = 2;
+
+      let activeUser = 'Kinishi';
+      let wishFilter = 'Tous';
+      let photoFilter = 'Tous';
+      let wishes = [];
+      let photos = [];
+      let pendingDeleteKey = null;
+      let activeLightboxId = null;
+
+      /* ============================================================
+         2. STOCKAGE LOCAL (PROTECTED TRY/CATCH)
+         ============================================================ */
+      function safeReadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed !== null ? parsed : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeWriteJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function loadState() {
+        const savedUser = (function () {
+          try { return localStorage.getItem(KEY_USER); } catch (e) { return null; }
+        })();
+        activeUser = (savedUser === 'Somitsu' || savedUser === 'Kinishi') ? savedUser : 'Kinishi';
+        const w = safeReadJson(KEY_WISHES, []);
+        const p = safeReadJson(KEY_PHOTOS, []);
+        wishes = Array.isArray(w) ? w : [];
+        photos = Array.isArray(p) ? p : [];
+      }
+
+      function saveWishes() { return safeWriteJson(KEY_WISHES, wishes); }
+      function savePhotos() { return safeWriteJson(KEY_PHOTOS, photos); }
+
+      /* ============================================================
+         3. UTILITAIRES UI
+         ============================================================ */
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatDateTime(ts) {
+        try {
+          const d = new Date(ts);
+          return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) +
+            ' • ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      /* ============================================================
+         4. MOTEUR CANVAS : FEUX D'ARTIFICE CONTINUS (5 STYLES)
+         ============================================================ */
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const INTENSITY_CONFIG = {
+        doux:   { intervalMin: 1450, intervalMax: 2300, maxParticles: 420, shootChance: 0.45 },
+        fiesta: { intervalMin: 780,  intervalMax: 1380, maxParticles: 760, shootChance: 0.72 },
+        max:    { intervalMin: 400,  intervalMax: 780,  maxParticles: 1150, shootChance: 0.92 }
+      };
+
+      let intensityMode = 'fiesta';
+      let stars = [];
+      let particles = [];
+      let rings = [];
+      let shootingStars = [];
+      let nextLaunchAt = 350;
+      let nextShootAt = 1300;
+      let styleCursor = 0;
+
+      const PALETTES = [
+        ['#F7E8C1', '#E8CC88', '#D4AF37'], // Or champagne
+        ['#FDFBF7', '#FDE68A', '#E8CC88'], // Ivoire & or
+        ['#FDA4AF', '#F7E8C1', '#FB7185'], // Corail doux
+        ['#93C5FD', '#E8CC88', '#67E8F9']  // Turquoise nuit & or
+      ];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(130, Math.floor((canvas.width * canvas.height) / 6200));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.35 + 0.3,
+            a: Math.random() * 0.65 + 0.2,
+            p: Math.random() * Math.PI * 2,
+            s: Math.random() * 0.002 + 0.0007
+          });
+        }
+      }
+
+      function trimParticlesIfNeeded(cfg) {
+        if (particles.length > cfg.maxParticles) {
+          particles.splice(0, particles.length - cfg.maxParticles);
+        }
+      }
+
+      // Style 1 : Rosaces dorées/champagne multi-couches
+      function spawnRosette(x, y, pal) {
+        const layers = [
+          { count: 26, speed: 3.8, size: 2.4, decay: 0.013, color: pal[0] },
+          { count: 18, speed: 2.3, size: 2.0, decay: 0.016, color: pal[1] },
+          { count: 12, speed: 1.2, size: 1.7, decay: 0.020, color: pal[2] }
+        ];
+        for (let l = 0; l < layers.length; l++) {
+          const layer = layers[l];
+          for (let i = 0; i < layer.count; i++) {
+            const angle = (Math.PI * 2 * i) / layer.count + l * 0.18;
+            particles.push({
+              kind: 'spark',
+              x: x, y: y,
+              vx: Math.cos(angle) * layer.speed,
+              vy: Math.sin(angle) * layer.speed,
+              size: layer.size,
+              color: layer.color,
+              life: 1,
+              decay: layer.decay,
+              drag: 0.982,
+              gravity: 0.036
+            });
+          }
+        }
+      }
+
+      // Style 2 : Gerbes crépitantes (sparklers avec étincelles secondaires)
+      function spawnCrackleBurst(x, y, pal) {
+        const count = 34;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.8 + Math.random() * 4.6;
+          particles.push({
+            kind: 'crackle',
+            x: x, y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 1.8 + Math.random() * 1.4,
+            color: pal[i % pal.length],
+            life: 1,
+            decay: 0.014 + Math.random() * 0.008,
+            drag: 0.975,
+            gravity: 0.055,
+            cracked: false
+          });
+        }
+      }
+
+      // Style 3 : Anneaux concentriques lumineux
+      function spawnRings(x, y, pal) {
+        rings.push({ x: x, y: y, radius: 6, maxRadius: 96, alpha: 0.95, color: pal[0], width: 2.6 });
+        rings.push({ x: x, y: y, radius: 4, maxRadius: 62, alpha: 0.78, color: pal[1], width: 1.8 });
+        for (let i = 0; i < 20; i++) {
+          const angle = (Math.PI * 2 * i) / 20;
+          particles.push({
+            kind: 'spark',
+            x: x, y: y,
+            vx: Math.cos(angle) * 3.1,
+            vy: Math.sin(angle) * 3.1,
+            size: 2.0,
+            color: pal[2],
+            life: 1,
+            decay: 0.017,
+            drag: 0.986,
+            gravity: 0.02
+          });
+        }
+      }
+
+      // Style 4 : Comètes bicolores avec traînées
+      function spawnComets(x, y, pal) {
+        const count = 16;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const speed = 2.8 + Math.random() * 3.2;
+          particles.push({
+            kind: 'comet',
+            x: x, y: y,
+            prevX: x, prevY: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 2.3,
+            colorA: pal[0],
+            colorB: pal[i % 2 === 0 ? 2 : 3],
+            life: 1,
+            decay: 0.014,
+            drag: 0.984,
+            gravity: 0.045
+          });
+        }
+      }
+
+      // Style 5 : Étoiles filantes régulières
+      function spawnShootingStar() {
+        const pal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        shootingStars.push({
+          x: Math.random() * canvas.width * 0.85,
+          y: Math.random() * canvas.height * 0.36,
+          vx: 5.5 + Math.random() * 3.8,
+          vy: 2.2 + Math.random() * 2.1,
+          color: pal[0],
+          life: 1
+        });
+      }
+
+      function launchFireworkAt(x, y, forcedStyle) {
+        const cfg = INTENSITY_CONFIG[intensityMode] || INTENSITY_CONFIG.fiesta;
+        const pal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        const style = typeof forcedStyle === 'number' ? forcedStyle : (styleCursor++ % 4);
+
+        if (style === 0) spawnRosette(x, y, pal);
+        else if (style === 1) spawnCrackleBurst(x, y, pal);
+        else if (style === 2) spawnRings(x, y, pal);
+        else spawnComets(x, y, pal);
+
+        trimParticlesIfNeeded(cfg);
+      }
+
+      function launchSalvo(bursts) {
+        const total = bursts || 6;
+        for (let i = 0; i < total; i++) {
+          setTimeout(function () {
+            const x = canvas.width * (0.14 + Math.random() * 0.72);
+            const y = canvas.height * (0.14 + Math.random() * 0.42);
+            launchFireworkAt(x, y, i % 4);
+          }, i * 190);
+        }
+        spawnShootingStar();
+      }
+
+      function animateSky(now) {
+        const cfg = INTENSITY_CONFIG[intensityMode] || INTENSITY_CONFIG.fiesta;
+
+        // Légère traînée sombre pour un rendu nocturne fluide
+        ctx.fillStyle = 'rgba(7, 11, 20, 0.24)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Étoiles fixes scintillantes
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const alpha = st.a * (0.55 + 0.45 * Math.sin(now * st.s + st.p));
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(253,251,247,' + alpha.toFixed(3) + ')';
+          ctx.fill();
+        }
+
+        // Tir automatique continu sans besoin d'appuyer
+        if (now >= nextLaunchAt) {
+          const x = canvas.width * (0.12 + Math.random() * 0.76);
+          const y = canvas.height * (0.12 + Math.random() * 0.48);
+          launchFireworkAt(x, y);
+          nextLaunchAt = now + cfg.intervalMin + Math.random() * (cfg.intervalMax - cfg.intervalMin);
+        }
+
+        // Étoiles filantes régulières
+        if (now >= nextShootAt) {
+          if (Math.random() < cfg.shootChance) spawnShootingStar();
+          nextShootAt = now + 2200 + Math.random() * 2600;
+        }
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const sh = shootingStars[i];
+          const grad = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 9, sh.y - sh.vy * 9);
+          grad.addColorStop(0, 'rgba(247,232,193,' + sh.life.toFixed(2) + ')');
+          grad.addColorStop(1, 'rgba(247,232,193,0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(sh.x, sh.y);
+          ctx.lineTo(sh.x - sh.vx * 9, sh.y - sh.vy * 9);
+          ctx.stroke();
+          sh.x += sh.vx;
+          sh.y += sh.vy;
+          sh.life -= 0.018;
+          if (sh.life <= 0) shootingStars.splice(i, 1);
+        }
+
+        // Anneaux concentriques
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.radius += (rg.maxRadius - rg.radius) * 0.065 + 1.2;
+          rg.alpha -= 0.022;
+          if (rg.alpha <= 0) {
+            rings.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, rg.alpha);
+          ctx.strokeStyle = rg.color;
+          ctx.lineWidth = rg.width;
+          ctx.beginPath();
+          ctx.arc(rg.x, rg.y, rg.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Particules (rosaces, gerbes crépitantes, comètes)
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          if (p.kind === 'comet') {
+            p.prevX = p.x;
+            p.prevY = p.y;
+          }
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+
+          // Étincelles secondaires de crépitement
+          if (p.kind === 'crackle' && !p.cracked && p.life < 0.52) {
+            p.cracked = true;
+            for (let k = 0; k < 3; k++) {
+              const a = Math.random() * Math.PI * 2;
+              particles.push({
+                kind: 'spark',
+                x: p.x, y: p.y,
+                vx: Math.cos(a) * 1.4,
+                vy: Math.sin(a) * 1.4,
+                size: 1.2,
+                color: '#FDFBF7',
+                life: 0.75,
+                decay: 0.045,
+                drag: 0.94,
+                gravity: 0.04
+              });
+            }
+          }
+
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          if (p.kind === 'comet') {
+            ctx.strokeStyle = p.colorB;
+            ctx.lineWidth = p.size;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p.prevX, p.prevY);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+            ctx.fillStyle = p.colorA;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animateSky);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      launchSalvo(3); // Ouverture immédiate dès l'arrivée
+      requestAnimationFrame(animateSky);
+
+      // Tapote sur le fond pour déclencher un éclatement bonus
+      document.addEventListener('pointerdown', function (event) {
+        if (event.target.closest('button, input, select, textarea, a, .card, .hero-card, .lb-panel, .tabs-bar')) return;
+        launchFireworkAt(event.clientX, event.clientY);
+      });
+
+      /* ============================================================
+         5. FOND MUSICAL DOUX (WEB AUDIO API)
+         ============================================================ */
+      let audioCtx = null;
+      let masterGain = null;
+      let musicTimer = null;
+      let isPlaying = false;
+      let chordStep = 0;
+
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88],
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 329.63],
+        [196.00, 246.94, 293.66, 392.00]
+      ];
+      const pattern = [0, 2, 1, 3, 2, 1, 0, 2];
+
+      function playSoftNote(freq, dur, vol) {
+        try {
+          if (!audioCtx || !masterGain) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + dur + 0.05);
+        } catch (err) { /* ignore */ }
+      }
+
+      function toggleAudio() {
+        const btn = document.getElementById('audio-btn');
+        const label = document.getElementById('audio-label');
+
+        if (isPlaying) {
+          if (musicTimer) clearInterval(musicTimer);
+          musicTimer = null;
+          isPlaying = false;
+          btn.classList.remove('playing');
+          label.textContent = 'Son OFF';
+          return;
+        }
+
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) { showToast('Audio non supporté sur ce navigateur'); return; }
+            audioCtx = new Ctx();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.22;
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+          isPlaying = true;
+          btn.classList.add('playing');
+          label.textContent = 'Son ON';
+
+          const step = function () {
+            const chord = chords[Math.floor(chordStep / pattern.length) % chords.length];
+            const idx = pattern[chordStep % pattern.length];
+            playSoftNote(chord[idx], 1.9, idx === 0 ? 0.16 : 0.11);
+            if (chordStep % 4 === 0) playSoftNote(chord[0] / 2, 2.5, 0.07);
+            chordStep += 1;
+          };
+          step();
+          musicTimer = setInterval(step, 620);
+        } catch (err) {
+          isPlaying = false;
+          btn.classList.remove('playing');
+          label.textContent = 'Son OFF';
+        }
+      }
+
+      let autoAudioStarted = false;
+      function tryAutoStartAudioOnGesture() {
+        if (autoAudioStarted || isPlaying) return;
+        autoAudioStarted = true;
+        toggleAudio();
+      }
+      document.addEventListener('pointerdown', tryAutoStartAudioOnGesture, { once: true });
+
+      /* ============================================================
+         6. COMPTE À REBOURS / COMPTEUR 1ER JANVIER 2027
+         ============================================================ */
+      function pad(n) { return n < 10 ? '0' + n : String(n); }
+
+      function updateCountdown() {
+        const diff = TARGET_DATE.getTime() - Date.now();
+        const isPast = diff <= 0;
+        const absSec = Math.floor(Math.abs(diff) / 1000);
+        const days = Math.floor(absSec / 86400);
+        const hours = Math.floor((absSec % 86400) / 3600);
+        const mins = Math.floor((absSec % 3600) / 60);
+        const secs = absSec % 60;
+
+        document.getElementById('cd-label').textContent = isPast
+          ? 'Depuis le 1er janvier 2027'
+          : 'Vers le 1er janvier 2027';
+        document.getElementById('cd-days').textContent = String(days);
+        document.getElementById('cd-hours').textContent = pad(hours);
+        document.getElementById('cd-mins').textContent = pad(mins);
+        document.getElementById('cd-secs').textContent = pad(secs);
+      }
+
+      /* ============================================================
+         7. RÉACTIONS EMOJIS (TOGGLE + MAX 2 PAR PERSONNE / ÉLÉMENT)
+         ============================================================ */
+      function normalizeReactions(item) {
+        if (!item.reactions || typeof item.reactions !== 'object') {
+          item.reactions = { Kinishi: [], Somitsu: [] };
+        }
+        if (!Array.isArray(item.reactions.Kinishi)) item.reactions.Kinishi = [];
+        if (!Array.isArray(item.reactions.Somitsu)) item.reactions.Somitsu = [];
+        return item.reactions;
+      }
+
+      function renderReactionsHtml(item, type) {
+        const r = normalizeReactions(item);
+        const mine = r[activeUser] || [];
+        return EMOJIS.map(function (emoji) {
+          const count = (r.Kinishi.indexOf(emoji) !== -1 ? 1 : 0) + (r.Somitsu.indexOf(emoji) !== -1 ? 1 : 0);
+          const active = mine.indexOf(emoji) !== -1;
+          return '<button type="button" class="react-btn' + (active ? ' active' : '') + '"' +
+            ' data-react-type="' + type + '" data-react-id="' + escapeHtml(item.id) + '" data-react-emoji="' + emoji + '"' +
+            ' aria-pressed="' + (active ? 'true' : 'false') + '">' +
+            '<span>' + emoji + '</span>' +
+            (count > 0 ? '<span class="react-count">' + count + '</span>' : '') +
+            '</button>';
+        }).join('');
+      }
+
+      function handleReactionToggle(type, id, emoji) {
+        const list = type === 'wish' ? wishes : photos;
+        const item = list.find(function (x) { return x.id === id; });
+        if (!item) return;
+
+        const r = normalizeReactions(item);
+        const mine = r[activeUser];
+        const idx = mine.indexOf(emoji);
+
+        if (idx !== -1) {
+          mine.splice(idx, 1);
+        } else {
+          if (mine.length >= MAX_REACTIONS) {
+            showToast('Maximum 2 réactions par personne — retirez-en une d’abord');
+            return;
+          }
+          mine.push(emoji);
+        }
+
+        if (type === 'wish') {
+          saveWishes();
+          renderWishes();
+        } else {
+          savePhotos();
+          renderPhotos();
+          if (activeLightboxId === id) {
+            document.getElementById('lb-reactions').innerHTML = renderReactionsHtml(item, 'photo');
+          }
+        }
+      }
+
+      /* ============================================================
+         8. RENDU : VŒUX PARTAGÉS
+         ============================================================ */
+      function renderDeleteZone(type, id, author) {
+        if (author !== activeUser) return '';
+        const key = type + ':' + id;
+        if (pendingDeleteKey === key) {
+          return '<span class="delete-zone">' +
+            '<button type="button" class="btn-del-confirm" data-del-confirm="' + key + '">Confirmer</button>' +
+            '<button type="button" class="btn-del-cancel" data-del-cancel="1">Annuler</button>' +
+            '</span>';
+        }
+        return '<span class="delete-zone">' +
+          '<button type="button" class="btn-del-init" data-del-init="' + key + '">Supprimer</button>' +
+          '</span>';
+      }
+
+      function renderWishes() {
+        const container = document.getElementById('wishes-list');
+        const filtered = wishes
+          .filter(function (w) { return wishFilter === 'Tous' || w.author === wishFilter; })
+          .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+
+        if (wishes.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-icon">✦</div>' +
+              '<p class="empty-title">Aucun vœu pour l’instant</p>' +
+              '<p class="empty-text">Écris le tout premier vœu de 2027 ci-dessus.</p>' +
+            '</div>';
+          return;
+        }
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">' +
+              '<p class="empty-text">Aucun vœu publié par ' + escapeHtml(wishFilter) + ' pour le moment.</p>' +
+            '</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (w) {
+          const isSomitsu = w.author === 'Somitsu';
+          return '<article class="wish-card' + (isSomitsu ? ' author-somitsu' : '') + '">' +
+            '<div class="item-meta-row">' +
+              '<div class="meta-badges">' +
+                '<span class="badge-author' + (isSomitsu ? ' somitsu' : '') + '">' + escapeHtml(w.author) + '</span>' +
+                '<span class="badge-cat">• ' + escapeHtml(w.category || 'Autre') + '</span>' +
+              '</div>' +
+              '<span class="badge-date">' + escapeHtml(formatDateTime(w.createdAt)) + '</span>' +
+            '</div>' +
+            '<p class="wish-text">' + escapeHtml(w.text) + '</p>' +
+            '<div class="item-footer">' +
+              '<div class="reactions-bar">' + renderReactionsHtml(w, 'wish') + '</div>' +
+              renderDeleteZone('wish', w.id, w.author) +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      /* ============================================================
+         9. RENDU : GALERIE SOUVENIRS
+         ============================================================ */
+      function getFilteredPhotos() {
+        return photos
+          .filter(function (p) { return photoFilter === 'Tous' || p.author === photoFilter; })
+          .sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      }
+
+      function renderPhotos() {
+        const grid = document.getElementById('photos-grid');
+        const filtered = getFilteredPhotos();
+
+        if (photos.length === 0) {
+          grid.innerHTML =
+            '<div class="empty-state" style="grid-column:1 / -1;">' +
+              '<div class="empty-icon">❖</div>' +
+              '<p class="empty-title">Aucune photo pour l’instant</p>' +
+              '<p class="empty-text">Ajoute la première photo souvenir de 2027 ci-dessus.</p>' +
+            '</div>';
+          return;
+        }
+
+        if (filtered.length === 0) {
+          grid.innerHTML =
+            '<div class="empty-state" style="grid-column:1 / -1;">' +
+              '<p class="empty-text">Aucune photo publiée par ' + escapeHtml(photoFilter) + ' pour le moment.</p>' +
+            '</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map(function (p) {
+          const isSomitsu = p.author === 'Somitsu';
+          return '<article class="photo-card">' +
+            '<div class="photo-thumb-wrap" data-open-lb="' + escapeHtml(p.id) + '">' +
+              '<img src="' + p.dataUrl + '" alt="' + escapeHtml(p.caption || 'Photo souvenir') + '" />' +
+              '<span class="photo-overlay-author' + (isSomitsu ? ' somitsu' : '') + '">' + escapeHtml(p.author) + '</span>' +
+              '<span class="photo-overlay-cat">' + escapeHtml(p.category || 'Autre') + '</span>' +
+            '</div>' +
+            (p.caption ? '<p class="photo-caption" data-open-lb="' + escapeHtml(p.id) + '">' + escapeHtml(p.caption) + '</p>' : '') +
+            '<div class="item-footer" style="padding-top:8px;">' +
+              '<div class="reactions-bar">' + renderReactionsHtml(p, 'photo') + '</div>' +
+              renderDeleteZone('photo', p.id, p.author) +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      /* ============================================================
+         10. COMPRESSION PHOTO VIA CANVAS (MAX 900PX, JPEG 0.72)
+         ============================================================ */
+      function compressImage(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onerror = function () { reject(new Error('Lecture impossible')); };
+          reader.onload = function () {
+            const img = new Image();
+            img.onerror = function () { reject(new Error('Image invalide')); };
+            img.onload = function () {
+              const maxSide = 900;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+                else { w = Math.round((w * maxSide) / h); h = maxSide; }
+              }
+              const c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              c.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(c.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* ============================================================
+         11. VISIONNEUSE PLEIN ÉCRAN
+         ============================================================ */
+      function openLightbox(id) {
+        const list = getFilteredPhotos();
+        const item = list.find(function (p) { return p.id === id; });
+        if (!item) return;
+        activeLightboxId = id;
+
+        document.getElementById('lb-img').src = item.dataUrl;
+        document.getElementById('lb-caption').textContent = item.caption || 'Photo souvenir';
+        document.getElementById('lb-meta').textContent =
+          item.author + ' • ' + (item.category || 'Autre') + ' • ' + formatDateTime(item.createdAt);
+        document.getElementById('lb-reactions').innerHTML = renderReactionsHtml(item, 'photo');
+
+        const showNav = list.length > 1;
+        document.getElementById('lb-prev').classList.toggle('hidden', !showNav);
+        document.getElementById('lb-next').classList.toggle('hidden', !showNav);
+        document.getElementById('lightbox').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        activeLightboxId = null;
+        document.getElementById('lightbox').classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function navigateLightbox(delta) {
+        const list = getFilteredPhotos();
+        if (list.length < 2) return;
+        const idx = list.findIndex(function (p) { return p.id === activeLightboxId; });
+        const nextIdx = (idx + delta + list.length) % list.length;
+        openLightbox(list[nextIdx].id);
+      }
+
+      /* ============================================================
+         12. IDENTITÉ, INTENSITÉ & ONGLETS
+         ============================================================ */
+      function setActiveUser(user) {
+        activeUser = user;
+        try { localStorage.setItem(KEY_USER, user); } catch (e) {}
+        document.getElementById('id-kinishi').classList.toggle('active', user === 'Kinishi');
+        document.getElementById('id-somitsu').classList.toggle('active', user === 'Somitsu');
+        document.getElementById('wish-author-name').textContent = user;
+        document.getElementById('photo-author-name').textContent = user;
+        pendingDeleteKey = null;
+        renderWishes();
+        renderPhotos();
+        if (activeLightboxId) {
+          const item = photos.find(function (p) { return p.id === activeLightboxId; });
+          if (item) document.getElementById('lb-reactions').innerHTML = renderReactionsHtml(item, 'photo');
+        }
+      }
+
+      function setIntensity(mode) {
+        if (!INTENSITY_CONFIG[mode]) return;
+        intensityMode = mode;
+        document.querySelectorAll('.intensity-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-intensity') === mode);
+        });
+        nextLaunchAt = performance.now() + 160;
+        showToast('Feux d’artifice : ' + mode.charAt(0).toUpperCase() + mode.slice(1));
+      }
+
+      function switchTab(tab) {
+        const isWishes = tab === 'wishes';
+        document.getElementById('tab-btn-wishes').classList.toggle('active', isWishes);
+        document.getElementById('tab-btn-wishes').setAttribute('aria-selected', isWishes ? 'true' : 'false');
+        document.getElementById('tab-btn-photos').classList.toggle('active', !isWishes);
+        document.getElementById('tab-btn-photos').setAttribute('aria-selected', !isWishes ? 'true' : 'false');
+        document.getElementById('panel-wishes').classList.toggle('active', isWishes);
+        document.getElementById('panel-photos').classList.toggle('active', !isWishes);
+        pendingDeleteKey = null;
+      }
+
+      /* ============================================================
+         13. BRANCHEMENT DES ÉVÉNEMENTS
+         ============================================================ */
+      document.getElementById('audio-btn').addEventListener('click', toggleAudio);
+      document.getElementById('firework-btn').addEventListener('click', function () { launchSalvo(7); });
+
+      document.getElementById('id-kinishi').addEventListener('click', function () { setActiveUser('Kinishi'); });
+      document.getElementById('id-somitsu').addEventListener('click', function () { setActiveUser('Somitsu'); });
+
+      document.querySelectorAll('.intensity-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { setIntensity(btn.getAttribute('data-intensity')); });
+      });
+
+      document.getElementById('tab-btn-wishes').addEventListener('click', function () { switchTab('wishes'); });
+      document.getElementById('tab-btn-photos').addEventListener('click', function () { switchTab('photos'); });
+
+      document.querySelectorAll('.wish-filter').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          wishFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.wish-filter').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          pendingDeleteKey = null;
+          renderWishes();
+        });
+      });
+
+      document.querySelectorAll('.photo-filter').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          photoFilter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.photo-filter').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          pendingDeleteKey = null;
+          renderPhotos();
+        });
+      });
+
+      document.getElementById('wish-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const textEl = document.getElementById('wish-text');
+        const catEl = document.getElementById('wish-cat');
+        const text = textEl.value.trim();
+        if (!text) return;
+
+        wishes.push({
+          id: 'w-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          author: activeUser,
+          category: catEl.value || 'Amour',
+          text: text,
+          reactions: { Kinishi: [], Somitsu: [] },
+          createdAt: Date.now()
+        });
+
+        saveWishes();
+        textEl.value = '';
+        renderWishes();
+        launchSalvo(3);
+        showToast('Vœu publié ✨');
+      });
+
+      document.getElementById('photo-form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const fileEl = document.getElementById('photo-file');
+        const capEl = document.getElementById('photo-caption');
+        const catEl = document.getElementById('photo-cat');
+        const submitBtn = document.getElementById('photo-submit');
+        const file = fileEl.files && fileEl.files[0];
+        if (!file) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Compression…';
+
+        try {
+          const dataUrl = await compressImage(file);
+          const photoItem = {
+            id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            author: activeUser,
+            caption: capEl.value.trim(),
+            category: catEl.value || 'Soirée',
+            dataUrl: dataUrl,
+            reactions: { Kinishi: [], Somitsu: [] },
+            createdAt: Date.now()
+          };
+          photos.push(photoItem);
+          if (!savePhotos()) {
+            photos.pop();
+            showToast('Stockage plein — supprime une ancienne photo');
+            return;
+          }
+          fileEl.value = '';
+          capEl.value = '';
+          renderPhotos();
+          launchSalvo(3);
+          showToast('Photo ajoutée ❖');
+        } catch (err) {
+          showToast('Impossible de traiter cette image');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Publier la photo';
+        }
+      });
+
+      document.addEventListener('click', function (event) {
+        const reactBtn = event.target.closest('[data-react-id]');
+        if (reactBtn) {
+          handleReactionToggle(
+            reactBtn.getAttribute('data-react-type'),
+            reactBtn.getAttribute('data-react-id'),
+            reactBtn.getAttribute('data-react-emoji')
+          );
+          return;
+        }
+
+        const delInit = event.target.closest('[data-del-init]');
+        if (delInit) {
+          pendingDeleteKey = delInit.getAttribute('data-del-init');
+          renderWishes();
+          renderPhotos();
+          return;
+        }
+
+        const delCancel = event.target.closest('[data-del-cancel]');
+        if (delCancel) {
+          pendingDeleteKey = null;
+          renderWishes();
+          renderPhotos();
+          return;
+        }
+
+        const delConfirm = event.target.closest('[data-del-confirm]');
+        if (delConfirm) {
+          const key = delConfirm.getAttribute('data-del-confirm');
+          const parts = key.split(':');
+          const type = parts[0];
+          const id = parts.slice(1).join(':');
+          pendingDeleteKey = null;
+          if (type === 'wish') {
+            wishes = wishes.filter(function (w) { return w.id !== id; });
+            saveWishes();
+            renderWishes();
+            showToast('Vœu supprimé');
+          } else {
+            photos = photos.filter(function (p) { return p.id !== id; });
+            savePhotos();
+            renderPhotos();
+            if (activeLightboxId === id) closeLightbox();
+            showToast('Photo supprimée');
+          }
+          return;
+        }
+
+        const openLb = event.target.closest('[data-open-lb]');
+        if (openLb) openLightbox(openLb.getAttribute('data-open-lb'));
+      });
+
+      document.getElementById('lb-close').addEventListener('click', closeLightbox);
+      document.getElementById('lb-prev').addEventListener('click', function () { navigateLightbox(-1); });
+      document.getElementById('lb-next').addEventListener('click', function () { navigateLightbox(1); });
+      document.getElementById('lightbox').addEventListener('click', function (event) {
+        if (event.target.id === 'lightbox') closeLightbox();
+      });
+
+      window.BonneAnnee2027 = {
+        setActiveUser: setActiveUser,
+        switchTab: switchTab,
+        setIntensity: setIntensity,
+        launchSalvo: launchSalvo,
+        toggleAudio: toggleAudio
+      };
+
+      /* ============================================================
+         14. INITIALISATION
+         ============================================================ */
+      loadState();
+      setActiveUser(activeUser);
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    })();
+  </script>
+</body>
+</html>
